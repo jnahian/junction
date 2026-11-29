@@ -1,0 +1,7 @@
+{
+  // Static assets only: no Worker script, so requests for the site are free and unmetered.
+  "name": "junction-web",
+  "compatibility_date": "2026-11-01",
+  // canonicals and sitemap.xml use /docs, not /docs/; the default would 307 every one of them
+  "assets": { "directory": "./dist", "html_handling": "drop-trailing-slash" }
+}
