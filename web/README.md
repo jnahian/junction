@@ -11,8 +11,17 @@ npm run preview   # serve dist/ exactly as it deploys
 npm test          # the three self-checks in src/lib
 ```
 
-Deployed on Vercel with **Root Directory = `web`**. Astro is auto-detected; there
-is no `vercel.json` and nothing to configure.
+Deployed on Cloudflare Workers as static assets, with no Worker script
+([`wrangler.jsonc`](wrangler.jsonc)). To deploy by hand:
+
+```sh
+npm run build && npx wrangler deploy
+```
+
+The build reads files above `web/`, so a CI deploy needs the whole repo checked
+out with `web` as its root directory. `html_handling` is `drop-trailing-slash`
+because the canonicals and `sitemap.xml` use `/docs`, not `/docs/`; the default
+would answer every one of them with a redirect.
 
 ## The rule: repo facts are read, not copied
 
@@ -117,15 +126,12 @@ filenames. One variable file per family covers every weight the site uses, and
 fontsource packages register — rename it and the text silently falls back to
 system-ui.
 
-`vercel.json` gives every route except `/_astro/` a `Cache-Control` of
-`public, max-age=0, must-revalidate, s-maxage=31536000`. The `s-maxage` makes edge
-retention explicit and long-lived instead of leaving it to Vercel's internal
-default; it does not pre-warm a cold POP, so the first visitor in a new region
-still pays a MISS. Vercel keys its CDN cache per deployment, so a long `s-maxage`
-cannot serve yesterday's build. The browser-facing `max-age` stays `0` on purpose —
-pages bake in the version number and changelog at build time, so clients must
-revalidate after a release. `/_astro/` is excluded because Vercel already serves
-those hashed assets as `immutable`, and this header would be a downgrade.
+Cloudflare serves every asset with `Cache-Control: public, max-age=0, must-revalidate`
+unless told otherwise. That is what the pages want — they bake in the version number
+and changelog at build time, so clients must revalidate after a release — and the
+edge holds the assets per deployment, so a new build can't serve yesterday's HTML.
+`public/_headers` overrides it for `/_astro/` only, marking those hashed files
+`immutable` for a year.
 
 ## App icons
 

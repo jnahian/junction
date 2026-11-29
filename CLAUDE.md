@@ -30,7 +30,7 @@ and the signed appcast must stay in lockstep or updates break silently.
 
 ## The website is generated from this repo
 
-`web/` is the Astro site (landing, docs, changelog; deployed on Vercel with root dir `web`). It
+`web/` is the Astro site (landing, docs, changelog; deployed on Cloudflare Workers from `web`). It
 **reads repo facts at build time** rather than copying them — `web/src/lib/repo.js` pulls the version
 from `App/Info.plist`, the releases from `CHANGELOG.md`, and the deep-link app list from
 `rewriters.json`. Never hand-edit a copy of those in `web/src/data/`; there isn't one.

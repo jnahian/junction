@@ -1,6 +1,6 @@
 // The authoring rules for docs/use-cases/*.md that the content schema in
 // content.config.js can't express. Called from the article route, so a broken
-// page fails the build (and the Vercel deploy), and from `npm test`.
+// page fails the build (and the deploy), and from `npm test`.
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
