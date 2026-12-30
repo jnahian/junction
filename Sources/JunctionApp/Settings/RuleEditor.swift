@@ -111,6 +111,24 @@ struct RuleEditor: View {
         return true
     }
 
+    /// Fills the form from a described rule. Notes, regex and rewrite stay as typed.
+    private func apply(_ rule: Rule) {
+        name = rule.name
+        patternsText = rule.match.patterns.joined(separator: "\n")
+        sourceApps = rule.match.sourceApps
+        switch rule.action {
+        case .open(let app, let profile):
+            actionKind = .open
+            actionApp = app
+            actionProfile = profile ?? ""
+        case .deepLink(let id):
+            actionKind = .deepLink
+            deepLinkID = id
+        case .prompt: actionKind = .prompt
+        case .clipboard: actionKind = .clipboard
+        }
+    }
+
     private var selectedBrowser: Browser? {
         state.browsers.first { $0.bundleID == actionApp }
     }
@@ -121,6 +139,11 @@ struct RuleEditor: View {
 
     var body: some View {
         Form {
+            #if canImport(FoundationModels)
+            if #available(macOS 26.0, *), original == nil {
+                DescribeRuleSection(state: state, apply: apply)
+            }
+            #endif
             Section("Rule") {
                 TextField("Name", text: $name)
                 TextField("Notes (optional)", text: $notes)

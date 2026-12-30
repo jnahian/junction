@@ -129,6 +129,21 @@ final class RewriterTests: XCTestCase {
         XCTAssertNil(r.rewrite(URL(string: "https://app.clickup.com/t/86ey9pu32")!))
     }
 
+    func testDraftFromWebLink() throws {
+        let link = URL(string: "https://www.linear.app/acme/issue/ENG-1?utm=x#top")!
+        let draft = try XCTUnwrap(Rewriter.draft(for: link, scheme: "linear"))
+        let rewriter = Rewriter(id: "x", name: "X", patterns: [draft.pattern], template: draft.template, scheme: "linear")
+        XCTAssertEqual(rewriter.rewrite(link)?.absoluteString, "linear://acme/issue/ENG-1")
+        XCTAssertEqual(rewriter.rewrite(URL(string: "http://linear.app/a")!)?.absoluteString, "linear://a")
+        XCTAssertNil(rewriter.rewrite(URL(string: "https://linear.app.evil.com/a")!))
+        XCTAssertNil(rewriter.rewrite(URL(string: "https://linearxapp/a")!))
+    }
+
+    func testDraftNeedsWebLinkAndScheme() {
+        XCTAssertNil(Rewriter.draft(for: URL(string: "https://linear.app/a")!, scheme: ""))
+        XCTAssertNil(Rewriter.draft(for: URL(string: "linear://a")!, scheme: "linear"))
+    }
+
     func testNonMatchingURLReturnsNil() {
         let r = store.rewriter(id: "zoom")!
         XCTAssertNil(r.rewrite(URL(string: "https://zoom.us/pricing")!))

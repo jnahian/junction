@@ -4,6 +4,7 @@ import Foundation
 import JunctionCore
 import JunctionMacKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Editor sheet for a user-defined deep-link app (a custom rewriter), with a live preview
 /// of what the entered URL rewrites to.
@@ -19,6 +20,11 @@ struct RewriterEditor: View {
     @State private var patternsText: String
     @State private var template: String
     @State private var testURL = ""
+    /// Schemes the app picked with Choose App… declares; nil until one is picked.
+    @State private var appSchemes: [String]?
+    @State private var exampleLink = ""
+    /// What the example link last filled in, so a hand-edited pattern or template is never overwritten.
+    @State private var generated: (pattern: String, template: String)?
 
     init(state: AppState, original: Rewriter?, onSave: @escaping (Rewriter) -> Void, onCancel: @escaping () -> Void) {
         self.state = state
@@ -61,6 +67,7 @@ struct RewriterEditor: View {
     var body: some View {
         Form {
             Section {
+                Button("Choose App…", action: chooseApp)
                 TextField("Name", text: $name)
                 if nameTaken {
                     Text("You already have an app named \(built.name).")
@@ -72,6 +79,16 @@ struct RewriterEditor: View {
                 }
                 TextField("URL scheme", text: $scheme, prompt: Text("e.g. linear"))
                     .font(.body.monospaced())
+                if let appSchemes {
+                    if appSchemes.isEmpty {
+                        Text("That app doesn't declare a URL scheme, so links can't be handed to it.")
+                            .font(.caption).foregroundStyle(.orange)
+                    } else if appSchemes.count > 1 {
+                        Picker("The app's schemes", selection: $scheme) {
+                            ForEach(appSchemes, id: \.self) { Text($0).tag($0) }
+                        }
+                    }
+                }
                 if !built.scheme.isEmpty, !BrowserDiscovery.isSchemeHandled(built.scheme) {
                     Text("No installed app handles \(built.scheme):// — links will fall back to the browser.")
                         .font(.caption).foregroundStyle(.orange)
@@ -79,7 +96,18 @@ struct RewriterEditor: View {
             } header: {
                 Text("The app")
             } footer: {
-                Text("The scheme is how macOS finds the app. It is the part before :// in a link the app itself can open.")
+                Text("The scheme is how macOS finds the app. It is the part before :// in a link the app itself can open. Choose App… reads it from the app.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section {
+                TextField("https://…", text: $exampleLink)
+                    .onChange(of: exampleLink) { _ in fillFromLink() }
+                    .onChange(of: scheme) { _ in fillFromLink() }
+            } header: {
+                Text("A web link the app should open")
+            } footer: {
+                Text("Paste one and Junction writes the pattern and template below, unless you've written your own. It assumes the app takes the same path as the website. Check the result under Test.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -138,6 +166,34 @@ struct RewriterEditor: View {
         }
         .frame(width: 520, height: 620)
         .capsuleButtons()
+    }
+
+    private func chooseApp() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let types = Bundle(url: url)?.infoDictionary?["CFBundleURLTypes"] as? [[String: Any]] ?? []
+        let web: Set = ["http", "https", "file"]
+        var schemes: [String] = []
+        for scheme in types.flatMap({ $0["CFBundleURLSchemes"] as? [String] ?? [] })
+        where !web.contains(scheme.lowercased()) && !schemes.contains(scheme) {
+            schemes.append(scheme)
+        }
+        appSchemes = schemes
+        if name.isEmpty { name = url.deletingPathExtension().lastPathComponent }
+        if let first = schemes.first { scheme = first }
+    }
+
+    private func fillFromLink() {
+        let link = exampleLink.trimmingCharacters(in: .whitespaces)
+        guard let url = URL(string: link), let draft = Rewriter.draft(for: url, scheme: built.scheme) else { return }
+        guard patternsText.isEmpty || patternsText == generated?.pattern,
+              template.isEmpty || template == generated?.template else { return }
+        patternsText = draft.pattern
+        template = draft.template
+        testURL = link
+        generated = draft
     }
 
     /// "Linear Issues" → "linear-issues". Naming a custom app after a built-in shadows it.

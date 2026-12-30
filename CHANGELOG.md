@@ -10,6 +10,11 @@ shape matters:
 - Every bullet starts with `Added:`, `Changed:`, or `Fixed:` — that marker drives
   the filter pills on the changelog page.
 
+## Unreleased
+
+- Added: Describe a new rule in plain words. On macOS 26 or later with Apple Intelligence turned on, a new rule starts with a Describe the rule field: type something like "Open Figma links from Slack in Chrome, Work profile", click Fill In, and Junction fills in the sites, the apps the link is clicked in, the browser and the profile. It runs entirely on your Mac, and nothing you type leaves it. It only fills in the form: check the fields, try a link under Try it, and save as usual. If it names a browser, profile or app this Mac doesn't have, Junction leaves that field empty and tells you. On older macOS, or with Apple Intelligence off, the rule editor is unchanged.
+- Added: Adding your own deep-link app takes two steps instead of four fields. In Settings → Deep Links → Add App…, click Choose App… and Junction reads the app's name and URL scheme from the app itself, then paste one web link and Junction writes the pattern and template for you. The draft assumes the app takes the same path as the website (`https://linear.app/acme/issue/ENG-1` becomes `linear://acme/issue/ENG-1`), so check it in the Test field, and edit the template if the app wants a different shape.
+
 ## 0.12.0 — 2026-11-10
 
 - Changed: Settings now looks like System Settings, with a sidebar of sections beside the one you're in, in a window you can resize to give your rules more room. Rules are turned on and off with switches, and the + for a new rule is at the top of the window.

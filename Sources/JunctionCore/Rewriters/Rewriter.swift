@@ -69,6 +69,18 @@ public struct Rewriter: Codable, Equatable, Sendable, Identifiable {
         return nil
     }
 
+    /// A first draft from one web link, for the commonest deep-link shape: the same path under
+    /// the app's scheme (`https://linear.app/a/b` → `linear://a/b`). The pattern captures the
+    /// path only, never the query or fragment, and requires the `/` after the host so
+    /// `linear.app.evil.com` can't match.
+    public static func draft(for url: URL, scheme: String) -> (pattern: String, template: String)? {
+        guard !scheme.isEmpty, let host = url.host, !host.isEmpty,
+              ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return nil }
+        let bare = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+        return ("^https?://(?:www\\.)?" + NSRegularExpression.escapedPattern(for: bare) + "/([^?#]*)",
+                scheme + "://$1")
+    }
+
     /// Removes query params whose value ended up empty after substitution
     /// (e.g. `&pwd=` when the source URL had no password), plus dangling `?`/`&`.
     static func cleanEmptyParams(_ s: String) -> String {

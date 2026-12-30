@@ -138,6 +138,13 @@ the real app shows real rules, browser profile names, and recent links. Instead:
    Two copies running at once confuse System Events, so the real one has to stop.
 3. Launch the demo copy: `XDG_CONFIG_HOME=<dir> dist/Junction.app/Contents/MacOS/Junction &`
    (build it with `Scripts/bundle-app.sh` if `dist/` is stale).
+   **Not while iCloud sync is on.** The demo copy shares the real app's preferences, so
+   with sync on it pushes the demo config to iCloud Drive and every synced Mac (this
+   happened on 2026-12-30). Run a copy with its own bundle ID instead: copy the app to
+   the scratch dir, `PlistBuddy -c "Set :CFBundleIdentifier com.jnahian.junction.demo"`
+   its `Info.plist`, re-sign with `codesign --force --deep --sign -`, and set
+   `defaults write com.jnahian.junction.demo onboardingComplete -bool true`. With its
+   own ID the real Junction can keep running. Afterwards delete the copy and its defaults.
 4. Drive it with System Events (`click menu bar item 1 of menu bar 2`, toolbar
    buttons by name). Compile the helper with
    `swiftc capture.swift -o capture`. Then `capture windows <pid>` gives window ids
@@ -162,6 +169,11 @@ What worked, and what didn't:
   `mdls -raw -name kMDItemCFBundleIdentifier /Applications/<App>.app`.
 - **Below the fold:** SwiftUI rows off-screen aren't in the accessibility tree.
   Set the pane's `AXScrollBar` value to `1.0` before looking for a button.
+- **Typing:** never `keystroke` unless the demo copy is verifiably frontmost: the keys
+  go to whatever app is in front. A copy with its own bundle ID often can't be brought
+  forward at all. Post the keys to its pid instead (`CGEvent.postToPid`), after
+  `set focused` on the field. Setting a field's `value` through accessibility shows the
+  text but doesn't reach SwiftUI's bindings.
 - **Text fields in a sheet:** collect every `AXTextField`/`AXTextArea` from
   `entire contents` of the sheet, then `set focused` and `keystroke` each value.
 - **Sheets:** `-l` on a sheet window also captures the dimmed parent window. Crop
