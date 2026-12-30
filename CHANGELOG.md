@@ -10,6 +10,10 @@ shape matters:
 - Every bullet starts with `Added:`, `Changed:`, or `Fixed:` — that marker drives
   the filter pills on the changelog page.
 
+## Unreleased
+
+- Added: Adding your own deep-link app takes two steps instead of four fields. In Settings → Deep Links → Add App…, click Choose App… and Junction reads the app's name and URL scheme from the app itself, then paste one web link and Junction writes the pattern and template for you. The draft assumes the app takes the same path as the website (`https://linear.app/acme/issue/ENG-1` becomes `linear://acme/issue/ENG-1`), so check it in the Test field, and edit the template if the app wants a different shape.
+
 ## 0.12.0 — 2026-11-10
 
 - Changed: Settings now looks like System Settings, with a sidebar of sections beside the one you're in, in a window you can resize to give your rules more room. Rules are turned on and off with switches, and the + for a new rule is at the top of the window.

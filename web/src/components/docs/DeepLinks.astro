@@ -24,7 +24,7 @@ const { count, apps } = rewriters();
   <p>The automatic rewriters are <b>off until you enable them</b> in <b>Settings → Deep Links</b> (<code>enabledRewriters</code> in the config). A rule with an explicit <code>deepLink</code> action always works regardless. A rewriter only fires if an app claiming its URL scheme is actually installed.</p>
 
   <h3>Add your own</h3>
-  <p><b>Deep Links → Add App…</b> takes a name, the app's URL scheme, a regex for the web URL, and a template for the app URL, with a test field to check it before saving. It lands in <code>customRewriters</code> and behaves exactly like a built-in — including as a <code>deepLink</code> rule action. Naming yours after a built-in replaces that built-in.</p>
+  <p><b>Deep Links → Add App…</b> takes a name, the app's URL scheme, a regex for the web URL, and a template for the app URL, with a test field to check it before saving. <b>Choose App…</b> reads the name and scheme from the app, and pasting one web link drafts the regex and template. It lands in <code>customRewriters</code> and behaves exactly like a built-in — including as a <code>deepLink</code> rule action. Naming yours after a built-in replaces that built-in.</p>
   <CodeBlock title={site.configPath}>
     <Fragment set:html={highlightJson(docs.samples.customRewriter)} />
   </CodeBlock>

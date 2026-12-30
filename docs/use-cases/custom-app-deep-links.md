@@ -21,13 +21,15 @@ First check whether Junction already knows the app: **Settings → Deep Links** 
 | Pattern | A regex for the web link, with capture groups | `^https?://tracker\.example\.com/([^?#]*)` |
 | Template | The app link, with `$1`, `$2` for the captures | `tracker://$1` |
 
+You rarely have to type them. **Choose App…** fills in the name and the URL scheme from the app you pick, and pasting one link under **A web link the app should open** writes the pattern and template, assuming the app takes the same path as the website. A pattern or template you wrote yourself is left alone.
+
 The dialog has a test field: paste a real link and check the app link it produces before you save.
 
 ![The Add App… dialog filled in for Tracker, with the test field turning a tracker.example.com link into tracker://issue/42](../assets/screenshots/custom-app-deep-links/01-add-app.png)
 
 ## How do I find an app's URL scheme?
 
-Read it from the app's `Info.plist`. The schemes are listed under `CFBundleURLSchemes`:
+**Choose App…** in the dialog reads it for you, and offers a menu when the app declares more than one. To look it up by hand, read it from the app's `Info.plist`. The schemes are listed under `CFBundleURLSchemes`:
 
 ```text Terminal
 $ defaults read /Applications/Slack.app/Contents/Info.plist CFBundleURLTypes
