@@ -75,7 +75,15 @@ junction test "https://mycorp.atlassian.net/browse/X-1" --source com.tinyspeck.s
 junction open "https://example.com"
 junction config path
 junction config validate
+junction rules list --json                 # rules in match order (positions start at 1)
+junction rules add '{"name":"Figma","match":{"patterns":["*.figma.com/*"]},"action":{"app":"com.google.Chrome","profile":"Work"}}'
+junction rules remove 3                    # also: set <n> '<json>', enable <n>, disable <n>
+junction deeplinks list                    # also: add '<json>', remove <id>, enable <id>, disable <id>
 ```
+
+`junction rules` and `junction deeplinks` take and print JSON in the config file's own shape (`-` reads it from standard input), so scripts and coding agents can manage Junction without opening Settings. A change that would leave the config invalid is refused with the reason. Saving rewrites the file as strict JSON, so comments are dropped.
+
+The same reads and changes are available as Shortcuts actions (Get Rules, Add Rule, Turn Rule On or Off, Get Deep-Link Apps, Add Deep-Link App, …), for the Shortcuts app, Siri and Spotlight.
 
 ## Install
 
@@ -171,7 +179,7 @@ Being the default browser is a high-trust position. That's the argument for open
 
 ## Status & roadmap
 
-MVP under active development. Explicitly planned for v1.1+: redirect/shortener unwrapping (opt-in), `mailto:` routing, time- and network-based conditions, Shortcuts actions.
+MVP under active development. Explicitly planned for v1.1+: redirect/shortener unwrapping (opt-in), `mailto:` routing, time- and network-based conditions.
 
 Firefox containers are an extension feature with no launch-flag equivalent, so they are unsupported; Firefox *profiles* are supported. Arc spaces have no public API and are documented as unsupported.
 

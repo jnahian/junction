@@ -57,14 +57,16 @@ Four SPM targets, and the dependency direction matters:
 - **`JunctionApp`** — menu-bar app (SwiftUI in AppKit windows). No Dock icon, no main window.
 - **`JunctionCLI`** — the `junction` binary, shipped inside the app bundle at
   `Contents/Helpers/junction`. Named `junction-cli` as an SPM product only because APFS is
-  case-insensitive and would collide with the `Junction` app binary. Four subcommands, all
-  reading the same config the app does:
+  case-insensitive and would collide with the `Junction` app binary. The subcommands all
+  use the same config the app does:
 
   ```sh
   junction test <url> [--source <bundleID>] [--config <path>]   # dry run: print the trace, open nothing
   junction open <url> [--source <bundleID>] [--config <path>]   # route and actually open
   junction config path                                          # print the config file path
   junction config validate [--config <path>]                    # validate and explain any problems
+  junction rules list|add|set|remove|enable|disable             # read and change rules (JSON, 1-based positions)
+  junction deeplinks list|add|remove|enable|disable             # read and change deep-link apps
   ```
 
   `--source` simulates the clicking app, so `sourceApps` rules are testable without that app.
@@ -110,6 +112,20 @@ download. Nothing iCloud-related may run on the main thread or the click path. N
 involved: the app isn't sandboxed and reads `~/Library/Mobile Documents` directly, which needs no Developer ID.
 While sync is on, `bootstrapIfMissing` must stay skipped, or fresh defaults look like a local edit and get
 pushed to every Mac.
+
+## Agents: the CLI and App Intents edit the config file
+
+`junction rules` / `junction deeplinks` (JunctionCLI/EditCommands.swift) and the App Intents
+(JunctionApp/Intents.swift) are the same edits: `Config`'s mutating helpers in
+`JunctionCore/Config/ConfigEditing.swift`, saved through `ConfigStore.edit`, which validates and
+refuses to touch a file that is currently broken. Neither talks to the running app: it sees the
+write through its file watcher. A new kind of edit goes in `ConfigEditing.swift` first, so both
+surfaces can offer it (the CLI also has `rules set`, which replaces a rule from JSON).
+
+SwiftPM compiles the intents but doesn't produce `Metadata.appintents`, without which Shortcuts
+lists nothing and reports nothing. `Scripts/bundle-app.sh` runs `appintentsmetadataprocessor` on
+the build's intermediates and fails if the result is missing (on CI it only warns when the
+toolchain emits no constant values).
 
 ## Deep-link rewriters are data, not code
 
