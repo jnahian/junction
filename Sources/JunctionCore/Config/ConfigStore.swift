@@ -144,7 +144,7 @@ public final class ConfigStore {
         return problems
     }
 
-    static func describeDecodingError(_ error: Error) -> String {
+    public static func describeDecodingError(_ error: Error) -> String {
         if let d = error as? DecodingError {
             switch d {
             case .dataCorrupted(let ctx):

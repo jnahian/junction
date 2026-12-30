@@ -61,6 +61,39 @@ for bundle in "$BIN"/*.bundle; do
   [ -e "$bundle" ] && cp -R "$bundle" "$APP/Contents/Resources/"
 done
 
+# App Intents (Shortcuts, Siri): the system only lists them when the bundle carries
+# Metadata.appintents. Xcode generates it; SwiftPM compiles the intents and emits the
+# constant values the extractor reads, but never runs the extractor. So run it here, on
+# the arm64 slice (the output is architecture-neutral).
+INTENTS_OBJ="$(dirname "$(dirname "$BIN")")/Intermediates.noindex/Junction.build/Release/Junction-p.build/Objects-normal/arm64"
+if [ -f "$INTENTS_OBJ/Junction.SwiftFileList" ] && ls "$INTENTS_OBJ"/*.swiftconstvalues >/dev/null 2>&1; then
+  echo "▸ extracting App Intents metadata"
+  CONST_LIST="$(mktemp)"
+  ls "$INTENTS_OBJ"/*.swiftconstvalues > "$CONST_LIST"
+  xcrun appintentsmetadataprocessor \
+    --output "$APP/Contents/Resources" \
+    --toolchain-dir "$(dirname "$(dirname "$(dirname "$(xcrun --find swiftc)")")")" \
+    --module-name JunctionApp \
+    --sdk-root "$(xcrun --sdk macosx --show-sdk-path)" \
+    --xcode-version "$(xcodebuild -version | awk '/Build version/ { print $3 }')" \
+    --platform-family macOS --deployment-target 13.0 --target-triple arm64-apple-macos13.0 \
+    --source-file-list "$INTENTS_OBJ/Junction.SwiftFileList" \
+    --swift-const-vals-list "$CONST_LIST" \
+    --bundle-identifier com.jnahian.junction \
+    --compile-time-extraction --no-app-shortcuts-localization --force 2>/dev/null
+  rm -f "$CONST_LIST"
+  # An empty or missing file means Shortcuts shows nothing, with no error anywhere.
+  if ! grep -q '"GetRulesIntent"' "$APP/Contents/Resources/Metadata.appintents/extract.actionsdata" 2>/dev/null; then
+    echo "✗ App Intents metadata wasn't generated: Junction's Shortcuts actions would be missing" >&2
+    exit 1
+  fi
+elif [ -n "${CI:-}" ]; then
+  echo "▸ skipping App Intents metadata (this toolchain doesn't emit constant values)"
+else
+  echo "✗ no App Intents build output at $INTENTS_OBJ: Junction's Shortcuts actions would be missing" >&2
+  exit 1
+fi
+
 # App icon, if present (generate with Scripts/make-icon.sh or add App/AppIcon.icns)
 if [ -f "$ROOT/App/AppIcon.icns" ]; then
   cp "$ROOT/App/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"

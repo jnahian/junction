@@ -17,5 +17,11 @@ import docs from "../../data/docs.json";
   <CodeBlock title="Terminal">
     <span class="tk-cmd">junction test</span> "https://mycorp.atlassian.net/browse/X-1" --source com.tinyspeck.slackmacgap
   </CodeBlock>
+  <p><code>junction rules</code> and <code>junction deeplinks</code> read and change the config without opening Settings, which is what a script or a coding agent needs. Rules are numbered in match order, starting at 1. A rule or a deep-link app goes in as JSON in the config file's own shape (or <code>-</code> to read it from standard input), and <code>list --json</code> gives the same shape back:</p>
+  <CodeBlock title="Terminal">
+    <span class="tk-cmd">junction rules</span> add '&#123;"name":"Figma","match":&#123;"patterns":["*.figma.com/*"]&#125;,"action":&#123;"app":"com.google.Chrome","profile":"Work"&#125;&#125;'
+  </CodeBlock>
+  <p>A change that would leave the config invalid is refused with the reason, and the running app picks a saved change up straight away. Saving rewrites the file as plain JSON, so comments in it are dropped.</p>
+  <p>The same reads and changes are available as <b>Shortcuts actions</b> (Get Rules, Add Rule, Turn Rule On or Off, Get Deep-Link Apps, Add Deep-Link App, and the rest), so they work from the Shortcuts app, Siri and Spotlight.</p>
   <p><code>junction config validate</code> runs the same validation the GUI and the file watcher use, so a config that passes here is a config the app will load.</p>
 </section>

@@ -187,6 +187,21 @@
       "command": "junction config",
       "arg": " validate",
       "comment": "# check the file before saving"
+    },
+    {
+      "command": "junction rules",
+      "arg": " list --json",
+      "comment": "# rules in match order"
+    },
+    {
+      "command": "junction rules",
+      "arg": " add '{…}' --at 1",
+      "comment": "# also: set, remove, enable, disable"
+    },
+    {
+      "command": "junction deeplinks",
+      "arg": " list",
+      "comment": "# also: add, remove, enable, disable"
     }
   ],
   "troubleshooting": [
@@ -266,5 +281,5 @@
     "Firefox <b>containers</b> are an extension feature with no launch-flag equivalent — Firefox <i>profiles</i> are supported.",
     "Arc <b>spaces</b> have no public API."
   ],
-  "roadmap": "MVP under active development. Planned for v1.1+: redirect and shortener unwrapping (opt-in), <code>mailto:</code> routing, time- and network-based conditions, and Shortcuts actions."
+  "roadmap": "MVP under active development. Planned for v1.1+: redirect and shortener unwrapping (opt-in), <code>mailto:</code> routing, and time- and network-based conditions."
 }

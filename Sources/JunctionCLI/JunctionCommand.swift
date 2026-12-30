@@ -12,7 +12,7 @@ struct JunctionCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "junction",
         abstract: "Rule-based link router. CLI companion to Junction.app.",
-        subcommands: [Open.self, Test.self, ConfigCommand.self]
+        subcommands: [Open.self, Test.self, ConfigCommand.self, RulesCommand.self, DeepLinksCommand.self]
     )
 }
 

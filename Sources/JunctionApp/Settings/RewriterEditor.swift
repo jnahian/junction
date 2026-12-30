@@ -197,7 +197,7 @@ struct RewriterEditor: View {
     }
 
     /// "Linear Issues" → "linear-issues". Naming a custom app after a built-in shadows it.
-    static func slug(_ s: String) -> String {
+    nonisolated static func slug(_ s: String) -> String {
         let mapped = s.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" }
         return String(mapped).split(separator: "-").joined(separator: "-")
     }
