@@ -23,6 +23,8 @@ First check whether Junction already knows the app: **Settings → Deep Links** 
 
 You rarely have to type them. **Choose App…** fills in the name and the URL scheme from the app you pick, and pasting one link under **A web link the app should open** writes the pattern and template, assuming the app takes the same path as the website. A pattern or template you wrote yourself is left alone.
 
+![The top of the Add App… dialog for Tracker, with the Choose App… button, the name and scheme, and a pasted tracker.example.com link that filled in the pattern below it](../assets/screenshots/custom-app-deep-links/02-choose-app.png)
+
 The dialog has a test field: paste a real link and check the app link it produces before you save.
 
 ![The Add App… dialog filled in for Tracker, with the test field turning a tracker.example.com link into tracker://issue/42](../assets/screenshots/custom-app-deep-links/01-add-app.png)
